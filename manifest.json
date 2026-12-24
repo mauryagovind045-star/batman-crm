@@ -1,0 +1,1 @@
+{"name": "The Cave", "short_name": "The Cave", "start_url": "./", "display": "standalone", "background_color": "#020608", "theme_color": "#04141a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}], "scope": "./"}
