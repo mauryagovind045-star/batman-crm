@@ -71,6 +71,9 @@ g.hot{cursor:pointer}g.hot:hover .bg{stroke:rgba(150,225,243,.5)}
 .sweep{transform-origin:300px 300px;animation:turn 14s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
 .boot .ring{transform-origin:300px 300px;animation:open 1.1s cubic-bezier(.2,.8,.2,1)}@keyframes open{from{transform:rotate(-120deg) scale(.86);opacity:0}}
 
+.watch{display:flex;align-items:center;gap:20px;padding-block:6px}.watch svg{flex:none;width:148px;margin-left:-8px}.watch text{font-family:var(--num);font-weight:600}
+.watch .time{font:500 42px/1 var(--num);color:#fff;white-space:nowrap}.watch .date{margin-top:8px;text-wrap:balance}
+
 /* Done = powered up */
 .pane{flex:none;display:block;width:14px;height:14px;transform:rotate(45deg);border:1.5px solid #3f93a9;background:#04141a;transition:background .2s,box-shadow .2s}
 button:hover>.pane{border-color:#fff}
@@ -212,6 +215,7 @@ dialog::backdrop{background:rgba(0,4,6,.82)}dialog h2{font-size:24px;color:#fff;
   .mobtools{display:flex!important}
   .console,.g2,.g3,.two,.boot-grid{grid-template-columns:minmax(0,1fr)}
   .habit{grid-template-columns:1fr auto;gap:12px}.habit .week{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(var(--n),1fr)}.habit.top>:not(.week){display:none}
+  .console .stack{display:contents}.console .hero{order:-3}.console .stack:first-child>:first-child{order:-2}.console .watch{order:-1}.console{gap:18px}
   .knight{padding-inline:20px}.posters{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr 1fr}.setup{padding:20px}
   .goal{grid-template-columns:76px minmax(0,1fr);gap:14px}.gauge{width:76px}.doc{padding:20px}
   .spend{grid-template-columns:1fr 1fr;padding:14px}.spend .btn{grid-column:1/-1;text-align:center}.spend [name=what]{grid-column:2}.vow{gap:3px}#nav .item{font-size:10px}

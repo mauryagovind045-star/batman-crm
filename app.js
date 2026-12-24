@@ -222,6 +222,26 @@ function dial(d, big, small) {
     <path class="bat" d="${BAT}" fill="url(#bg)" transform="translate(180 146) scale(1.2)"/>
     <text class="big" x="300" y="360" text-anchor="middle" fill="url(#tg)">${big}</text><text x="300" y="397" text-anchor="middle" fill="#9dc4d0" font-size="18">${small}</text></svg>`;
 }
+/* The watch: hands and digits are set by setWatch, once a second on the second */
+function watch() {
+  const at = (r, a) => { const t = (a - 90) * Math.PI / 180; return `${(100 + r * Math.cos(t)).toFixed(2)} ${(120 + r * Math.sin(t)).toFixed(2)}`; };
+  let marks = ''; for (let i = 0; i < 60; i++) { const h = i % 5 === 0; if (i === 15) continue; marks += `<path d="M${at(h ? i % 15 ? 58 : 54 : 65, i * 6)}L${at(68, i * 6)}" stroke="${h ? '#d8f7ff' : '#4f8c9c'}" stroke-width="${h ? i % 15 ? 3 : 4.5 : 1}"/>`; }
+  return `<section class="p watch"><svg viewBox="8 0 192 240" aria-hidden="true"><defs><linearGradient id="ws" x2="1" y2="1"><stop stop-color="#c3dce4"/><stop offset=".28" stop-color="#4d6c77"/><stop offset=".55" stop-color="#1b2c33"/><stop offset=".8" stop-color="#5b7f8b"/><stop offset="1" stop-color="#1d3038"/></linearGradient><radialGradient id="wf" cx=".5" cy=".38"><stop stop-color="#12323d"/><stop offset="1" stop-color="#030b0f"/></radialGradient><linearGradient id="wt" x2="0" y2="1"><stop stop-color="#0a171c" stop-opacity="0"/><stop offset="1" stop-color="#14252c"/></linearGradient><linearGradient id="wb" x2="0" y2="1"><stop stop-color="#14252c"/><stop offset="1" stop-color="#0a171c" stop-opacity="0"/></linearGradient></defs>
+    <path d="M70 0H130L136 48H64Z" fill="url(#wt)"/><path d="M64 192H136L130 240H70Z" fill="url(#wb)"/>
+    <path d="M52 62L60 30H72L76 46H124L128 30H140L148 62V178L140 210H128L124 194H76L72 210H60L52 178Z" fill="url(#ws)"/><rect x="183" y="111" width="11" height="18" rx="2" fill="url(#ws)"/>
+    <circle cx="100" cy="120" r="86" fill="url(#ws)"/><circle cx="100" cy="120" r="77" fill="#02080b"/><circle cx="100" cy="120" r="74" fill="url(#wf)" stroke="#5fe3ff" stroke-opacity=".35"/>${marks}
+    <path d="${BAT}" fill="#7fdcf2" transform="translate(74 74) scale(.26)"/>
+    <rect x="144" y="112" width="22" height="16" fill="#02080b" stroke="#6fb4c6"/><text class="wd" x="155" y="124.5" text-anchor="middle" fill="#fff" font-size="13"></text>
+    <g class="wh"><path d="M96 130L97 82L100 76L103 82L104 130Z" fill="#e9fbff" stroke="#02080b"/></g><g class="wm"><path d="M97 134L98 62L100 57L102 62L103 134Z" fill="#e9fbff" stroke="#02080b"/></g><g class="wsec"><path d="M100 140V54" stroke="#ffc66b" stroke-width="1.6"/></g><circle cx="100" cy="120" r="4.5" fill="#ffc66b" stroke="#02080b"/></svg>
+    <div><p class="time"></p><p class="muted date"></p></div></section>`;
+}
+function setWatch() {
+  const w = $('.watch'); if (!w) return;
+  const n = new Date(), h = n.getHours(), m = n.getMinutes(), s = n.getSeconds(), turn = (c, a) => $(c, w).setAttribute('transform', `rotate(${a} 100 120)`);
+  turn('.wh', h % 12 * 30 + m / 2); turn('.wm', m * 6 + s / 10); turn('.wsec', s * 6);
+  const put = (c, x) => { const e = $(c, w); if (e.textContent !== x) e.textContent = x; };
+  put('.wd', String(n.getDate())); put('.time', n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); put('.date', long(iso(n)));
+}
 const KNIGHT = 'M0 33.5L13 37C17 27 21 15 23.5 3C27 20 28 38 28.5 52C30.5 66 29.5 82 24.5 96C23.5 104 26 110 34 115C47 122 66 124 83 131C101 139 109 154 115 175C124 207 132 252 137 304L-137 304C-132 252 -124 207 -115 175C-109 154 -101 139 -83 131C-66 124 -47 122 -34 115C-26 110 -23.5 104 -24.5 96C-29.5 82 -30.5 66 -28.5 52C-28 38 -27 20 -23.5 3C-21 15 -17 27 -13 37L0 33.5Z';
 const knight = words => `<div class="knight"><svg viewBox="-190 -4 380 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><clipPath id="kc"><path d="${KNIGHT}"/></clipPath><linearGradient id="kf" x2="0" y2="1"><stop offset=".3" stop-color="#010304"/><stop offset="1" stop-color="#05131a"/></linearGradient><linearGradient id="kr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="215"><stop stop-color="#d8f7ff"/><stop offset=".5" stop-color="#7fdcf2" stop-opacity=".75"/><stop offset="1" stop-color="#5fe3ff" stop-opacity="0"/></linearGradient><filter id="kb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="kh" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter></defs><path d="${KNIGHT}" fill="#8fc6d6" opacity=".2" filter="url(#kh)"/><path d="${KNIGHT}" fill="url(#kf)"/><g clip-path="url(#kc)" fill="none" stroke="url(#kr)"><g stroke="#3f7d90" stroke-width="3" opacity=".2" filter="url(#kb)"><path d="M-62 132C-74 200 -84 250 -92 304"/><path d="M62 132C74 200 84 250 92 304"/><path d="M-34 126C-40 200 -46 250 -50 304"/><path d="M34 126C40 200 46 250 50 304"/><path d="M-92 146C-102 200 -110 250 -116 304"/><path d="M92 146C102 200 110 250 116 304"/></g><path d="${KNIGHT}" stroke-width="6" opacity=".5" filter="url(#kb)"/><path d="${KNIGHT}" stroke-width="1.1" opacity=".8"/></g></svg>${words}</div>`;
 const gauge = p => `<svg class="gauge" viewBox="0 0 104 104" role="img" aria-label="${pct(p)}%"><circle cx="52" cy="52" r="44" fill="none" stroke="#12323d" stroke-width="4"/><circle cx="52" cy="52" r="44" fill="none" stroke="#7fe6fb" stroke-width="4" stroke-dasharray="${(p * 276.46).toFixed(1)} 277" transform="rotate(-90 52 52)" style="filter:drop-shadow(0 0 4px #35d6ff)"/><text x="52" y="63">${pct(p)}%</text></svg>`;
@@ -269,7 +289,7 @@ const VIEW = {
         ${n.length ? `<section class="p"><h2>Keep on track</h2><ul class="list">${n.map(([a, b]) => `<li><a class="t" href="${b}">${esc(a)}</a></li>`).join('')}</ul></section>` : ''}
         <section class="p"><h2>Focus timer</h2><div id="focus">${focusBox()}</div></section></div>
       <div class="hero ${p === 1 ? 'full' : ''}" style="--p:${lastP}" data-p="${p}">${dial(t, `${pct(p)}%`, s.total ? `${s.done} of ${s.total} done` : 'Nothing planned')}${knight(`<h1>${hello}${S.name ? `, ${esc(S.name)}` : ''}</h1><p>${line}</p><p class="rank"><a href="#progress">${rank().name}, level ${rank().lv}</a></p>`)}</div>
-      <div class="stack"><section class="p"><h2>Habits</h2>${s.habits.length ? `<ul class="list">${s.habits.map(habitRow).join('')}</ul>` : `<p class="empty">No habits due today.</p>${go('editHabit', '', 'Add a habit')}`}</section>
+      <div class="stack">${watch()}<section class="p"><h2>Habits</h2>${s.habits.length ? `<ul class="list">${s.habits.map(habitRow).join('')}</ul>` : `<p class="empty">No habits due today.</p>${go('editHabit', '', 'Add a habit')}`}</section>
         ${S.vows.length ? `<section class="p"><h2>Vows</h2>${S.vows.map(v => `<a class="gl" href="#habits" style="display:block;color:inherit;text-decoration:none"><span class="row"><span class="t">${esc(v.name)}</span><span class="count">${vowText(v)}</span></span>${vowStrip(v)}</a>`).join('')}</section>` : ''}
         <section class="p"><h2>Goals</h2>${goals.length ? goals.map(g => `<a class="gl" href="#goals" style="display:block;color:inherit;text-decoration:none"><span class="row"><span class="t">${esc(g.title)}</span><span class="count">${pct(progress(g))}%</span></span><span class="bar"><i style="width:${pct(progress(g))}%"></i></span></a>`).join('') : `<p class="empty">Name something you want to be true by a certain date.</p>${go('editGoal', '', 'Set a goal')}`}</section>
         <section class="p"><h2>How’s today going?</h2>${moodPick(t)}</section></div></div>
@@ -479,7 +499,7 @@ function render() {
   document.title = PAGES[pg] && pg !== 'today' ? `${PAGES[pg]} | The Cave` : 'The Cave';
   const hero = $('.hero[data-p]');
   if (hero) { const p = +hero.dataset.p; hero.offsetWidth; hero.style.setProperty('--p', p); if (p === 1 && lastP < 1 && S.setup) hero.classList.add('lit'); lastP = p; }
-  lines(); tickFocus(); if ($('#phone')) phoneBox(); syncBox();
+  lines(); tickFocus(); setWatch(); if ($('#phone')) phoneBox(); syncBox();
   if (here !== route) { if (route) { scrollTo(0, 0); if (!$('dialog[open]')) $('#main').focus({ preventScroll: true }); } route = here; }
   else {
     $$('#main details').forEach((d, i) => d.open = !!open[i]);
@@ -606,8 +626,8 @@ const ACT = {
   focusStart: m => { const label = $('#focusLabel')?.value.trim() || ''; local.set('cave-focus', { start: Date.now(), mins: +m, label }); $('#focus').innerHTML = focusBox(); tickFocus(); },
   focusStop: () => { const f = local.get('cave-focus'); if (f) endFocus(f, Math.min(f.mins, Math.floor((Date.now() - f.start) / 6e4))); },
   fromSanctum: () => sanctum(new Blob([localStorage.getItem('sanctum.v1')])),
-  connect: () => dialog(`<h2>Sync between devices</h2><p class="muted" style="margin-bottom:14px">Your data goes to a private GitHub repository that only you can open. Do steps 1 and 2 once, then step 3 on each device.</p>
-    <p style="margin-bottom:10px">1. <a href="https://github.com/new?name=cave-data&visibility=private" target="_blank" rel="noopener noreferrer">Create a repository</a> called cave-data and set it to Private.</p><p style="margin-bottom:16px">2. <a href="https://github.com/settings/personal-access-tokens/new?name=The+Cave&contents=write" target="_blank" rel="noopener noreferrer">Make a token</a>. Under Repository access pick only cave-data, and under Permissions give Contents “Read and write”.</p>
+  connect: () => dialog(`<h2>Sync between devices</h2><p class="muted" style="margin-bottom:14px">Your data goes to a private GitHub repository that only you can open. Do steps 1 and 2 once. Do step 3 on every device, with the same token.</p>
+    <p style="margin-bottom:10px">1. <a href="https://github.com/new?name=cave-data&visibility=private" target="_blank" rel="noopener noreferrer">Create the repository</a>. The name and Private are filled in, so scroll down and press “Create repository”.</p><p style="margin-bottom:16px">2. <a href="https://github.com/settings/personal-access-tokens/new?name=The+Cave&expires_in=365&contents=write" target="_blank" rel="noopener noreferrer">Make a token</a>. GitHub may email you a code first. Choose “Only select repositories” and pick cave-data. Check that Contents says “Read and write”, then generate the token and copy it.</p>
     <label class="f">3. Repository<input name="repo" required value="${esc(sync?.repo || (/\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/cave-data' : ''))}" placeholder="your-username/cave-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="f">Token<input name="token" type="password" required placeholder="github_pat_…" autocomplete="off"></label><p class="muted small">The token stays in this browser.</p><p class="alarm" id="connectMsg" role="alert"></p>${foot('Connect')}`, f => { connectSync(f.get('repo').trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$|\.git$/, ''), f.get('token').trim()); return false; }),
   syncNow: () => syncNow(true),
   disconnect: () => { sync = null; local.set('cave-sync', null); syncBox(); toast('Sync is off on this device. Your data is still here.'); },
@@ -688,7 +708,7 @@ const filesOf = d => [...d.entries.map(e => e.cover), ...d.dreams.map(e => e.cov
 const BIG = 40 * 2 ** 20;
 async function gh(path, opt = {}, who = sync) {
   let r; try { r = await fetch(`https://api.github.com/repos/${who.repo}${path}`, { ...opt, cache: 'no-store', headers: { Authorization: `Bearer ${who.token}`, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } }); } catch { throw Object.assign(new Error('Offline. It will sync when you’re back.'), { status: 0 }); }
-  if (!r.ok) throw Object.assign(new Error(r.status === 401 ? 'GitHub didn’t accept the token. It may have expired.' : r.status === 404 ? 'That repository wasn’t found, or the token can’t open it.' : r.status === 403 || r.status === 429 ? 'GitHub refused. Check the token can read and write Contents.' : `GitHub had a problem (${r.status}). It will try again.`), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(r.status === 401 ? 'GitHub didn’t accept the token. It may have expired.' : r.status === 404 ? 'That repository wasn’t found, or the token can’t open it.' : r.status === 403 || r.status === 429 ? 'The token can’t save to that repository. Give it Contents “Read and write” in step 2.' : `GitHub had a problem (${r.status}). It will try again.`), { status: r.status });
   return opt.raw === 'text' ? r.text() : opt.raw ? r.blob() : r.json();
 }
 const post = (path, body, method = 'POST') => gh(path, { method, body: JSON.stringify(body) });
@@ -698,11 +718,13 @@ async function connectSync(repo, token) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return say('Write the repository as your-username/cave-data.');
   say('Connecting…');
   try {
-    const who = { repo, token }, info = await gh('', {}, who);
+    const who = { repo, token }, info = await gh('', {}, who).catch(e => { throw e.status === 404 ? new Error(`GitHub can’t find ${repo} with this token. Check that you created it in step 1, and picked it for the token in step 2.`) : e; });
     if (!info.private) return say('That repository is public, so anyone could read your data. Make it private first.');
     if (sync?.repo !== repo) await setBase(null);
     sync = { ...who, branch: info.default_branch || 'main' }; local.set('cave-sync', sync);
-    $('#dlg').close(); toast('Connected. Syncing now.'); navigator.storage?.persist?.(); await syncNow(true);
+    say('Connected. Copying your data…'); navigator.storage?.persist?.(); await syncing; await syncNow();
+    if (syncNote) { const m = syncNote; sync = null; local.set('cave-sync', null); syncBox(); return say(m); }
+    $('#dlg').close(); await syncNow(); toast('Sync is on');
   } catch (e) { say(e.message); }
 }
 const soonSync = () => { if (sync) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 6000); } };
@@ -902,6 +924,7 @@ async function fresh() { if (dirty || saving || !ready || busy() || ui.edit) ret
 const filling = () => { const f = $('.spend'); return !!f && (f.amt.value || f.what.value || f.newtag.value || f.shots.files.length > 0); };
 const busy = () => $('#dlg').open || filling() || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
 setInterval(() => { if (ready) tickFocus(); }, 1000);
+(function beat() { setWatch(); setTimeout(beat, 1000 - Date.now() % 1000 + 5); })();
 setInterval(() => {
   if (!ready || !S.setup || busy()) return;
   if (shownDay !== today()) { lastP = 0; render(); }
